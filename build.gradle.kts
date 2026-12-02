@@ -13,6 +13,7 @@ repositories {
     mavenCentral()
     maven("https://maven.cloverclient.com/releases")
     maven("https://maven.legacyfabric.net/")
+    maven("https://repo.polyfrost.org/releases")
 }
 
 dependencies {
@@ -21,6 +22,7 @@ dependencies {
 
     modImplementation(libs.devauth.fabric)
     modImplementation(libs.fabric.loader)
+    compileOnly(libs.oneconfig.mod.toggles)
 
     ploceus.dependOsl(libs.versions.osl.get())
 }

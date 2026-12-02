@@ -3,6 +3,7 @@ package org.polyfrost.waveycapes.config
 import net.ornithemc.osl.config.api.ConfigScope
 import net.ornithemc.osl.config.api.LoadingPhase
 import net.ornithemc.osl.config.api.config.BaseConfig
+import net.ornithemc.osl.config.api.config.option.BooleanOption
 import net.ornithemc.osl.config.api.config.option.IntegerOption
 import net.ornithemc.osl.config.api.config.option.Option
 import net.ornithemc.osl.config.api.serdes.FileSerializerType
@@ -12,8 +13,12 @@ import org.polyfrost.waveycapes.WindMode
 
 object WaveyCapesConfig : BaseConfig() {
 
+    private const val GENERAL = "General"
     private const val APPEARANCE = "Appearance"
     private const val MOVEMENT = "Movement"
+
+    @JvmField
+    val enabled = BooleanOption("Enabled", "Enable the mod.", true)
 
     val capeStyle = enumOption("Cape Style", "Whether the cape bends as one surface or steps between parts.", CapeStyle.SMOOTH)
     val windMode = enumOption("Wind", "Adds a wave travelling down the cape.", WindMode.NONE)
@@ -24,6 +29,7 @@ object WaveyCapesConfig : BaseConfig() {
     val straveMultiplier = IntegerOption("Strafe Multiplier", "How much sideways movement swings the cape.", 2)
 
     val legacyEntries: List<Pair<String, Option>> = listOf(
+        "enabled" to enabled,
         "windMode" to windMode,
         "capeStyle" to capeStyle,
         "capeMovement" to capeMovement,
@@ -54,6 +60,7 @@ object WaveyCapesConfig : BaseConfig() {
     override fun getVersion(): Int = 2
 
     override fun init() {
+        registerOptions(GENERAL, enabled)
         registerOptions(APPEARANCE, capeStyle, windMode)
         registerOptions(MOVEMENT, capeMovement, gravity, heightMultiplier, straveMultiplier)
     }
