@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.fabric.loom)
     alias(libs.plugins.ploceus)
+    alias(libs.plugins.mod.publish)
 }
 
 ploceus.setIntermediaryGeneration(2)
@@ -46,5 +47,26 @@ loom {
 
         jvmArguments.add("-Ddevauth.enabled=true")
         jvmArguments.add("-Ddevauth.account=main")
+    }
+}
+
+publishMods {
+    val modrinthToken = providers.gradleProperty("publish.modrinth.token")
+        .orElse(providers.gradleProperty("modrinth.token"))
+
+    file = tasks.remapJar.flatMap { it.archiveFile }
+    displayName = project.version.toString()
+    version = "v${project.version}"
+    changelog = rootProject.file("CHANGELOG.md").takeIf { it.exists() }?.readText() ?: "No changelog provided."
+    type = if ("beta" in project.version.toString()) BETA else STABLE
+    modLoaders.add("ornithe")
+    dryRun = !modrinthToken.isPresent
+
+    modrinth {
+        projectId = "Hmd9emlf"
+        accessToken = modrinthToken
+        minecraftVersions.add("1.8.9")
+        environment = CLIENT_ONLY
+        requires("osl")
     }
 }

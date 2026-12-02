@@ -8,6 +8,7 @@ legacy-yarn = "1.8.9+build.4"
 devauth = "1.2.2"
 osl = "0.20.0"
 oneconfig-mod-toggles = "1.0.0"
+mod-publish = "2.2.0"
 
 [libraries]
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
@@ -20,3 +21,4 @@ oneconfig-mod-toggles = { module = "org.polyfrost.oneconfig:mod-toggles", versio
 fabric-loom = { id = "net.fabricmc.fabric-loom-remap", version.ref = "loom" }
 ploceus = { id = "ploceus", version.ref = "loom" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+mod-publish = { id = "me.modmuss50.mod-publish-plugin", version.ref = "mod-publish" }
