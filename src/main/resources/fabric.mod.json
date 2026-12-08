@@ -23,6 +23,9 @@
   "entrypoints": {
     "client-init": [
       "org.polyfrost.waveycapes.WaveyCapesEntrypoint"
+    ],
+    "oneconfig:toggle": [
+      "org.polyfrost.waveycapes.WaveyCapesToggle"
     ]
   },
 

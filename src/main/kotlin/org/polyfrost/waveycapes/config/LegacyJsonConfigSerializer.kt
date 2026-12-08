@@ -1,6 +1,7 @@
 package org.polyfrost.waveycapes.config
 
 import net.ornithemc.osl.config.api.config.Config
+import net.ornithemc.osl.config.api.config.option.BooleanOption
 import net.ornithemc.osl.config.api.config.option.IntegerOption
 import net.ornithemc.osl.config.api.config.option.Option
 import net.ornithemc.osl.config.api.serdes.SerializationSettings
@@ -15,6 +16,7 @@ class LegacyJsonConfigSerializer : ConfigSerializer<JsonFile> {
             it.writeNumber(VERSION_KEY, config.version)
             for ((key, option) in entriesOf(config)) {
                 when (option) {
+                    is BooleanOption -> it.writeBoolean(key, option.get())
                     is IntegerOption -> it.writeNumber(key, option.get())
                     is EnumOption<*> -> it.writeString(key, option.get().name)
                 }
@@ -35,6 +37,7 @@ class LegacyJsonConfigSerializer : ConfigSerializer<JsonFile> {
                     continue
                 }
                 when (val option = options[key]) {
+                    is BooleanOption -> option.set(it.readBoolean())
                     is IntegerOption -> option.set(it.readNumber().toInt())
                     is EnumOption<*> -> option.setByName(it.readString())
                     else -> it.skipValue()
