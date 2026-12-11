@@ -2,6 +2,7 @@ package org.polyfrost.waveycapes.render
 
 import net.minecraft.block.material.Material
 import net.minecraft.client.network.AbstractClientPlayerEntity
+import net.minecraft.item.ArmorItem
 import net.minecraft.util.math.MathHelper
 import org.polyfrost.waveycapes.WaveyCapes.CAPE_PARTS
 import org.polyfrost.waveycapes.WindMode
@@ -16,17 +17,22 @@ class CapePoses {
     private var windPhase = 0.0
     private var windy = false
     private var sneaking = false
+    private var chestplate = false
 
     fun build(player: AbstractClientPlayerEntity, simulation: CapeSimulation?, delta: Float) {
         val underwater = player.isSubmergedIn(Material.WATER)
         windy = WaveyCapesConfig.windMode.get() == WindMode.WAVES
         windPhase = (System.currentTimeMillis() / (if (underwater) 9 else 3) % 360).toDouble()
         sneaking = player.isSneaking
+        chestplate = player.getArmorSlot(CHEST_ARMOR_SLOT)?.item is ArmorItem
 
         if (simulation == null) vanilla(player, delta) else simulated(simulation, delta)
     }
 
-    private fun applySneak(pose: Pose) {
+    private fun anchor(pose: Pose) {
+        pose.identity()
+        if (chestplate) pose.translate(0f, CHESTPLATE_LIFT, CHESTPLATE_PUSH)
+        pose.translate(0f, 0f, SHOULDER_OFFSET)
         if (sneaking) pose.translate(0f, SNEAK_DROP, 0f)
     }
 
@@ -53,9 +59,7 @@ class CapePoses {
             val partSwing = MathHelper.clamp(swing * ease, 0f, 150f * ease)
 
             val pose = poses[part]
-            pose.identity()
-            pose.translate(0f, 0f, SHOULDER_OFFSET)
-            applySneak(pose)
+            anchor(pose)
             pose.rotateX(REST_ANGLE + partSwing / 2f + height + windSwing(part))
             pose.rotateZ(lean / 2f)
             pose.rotateY(180f - lean / 2f)
@@ -76,9 +80,7 @@ class CapePoses {
             val pivotZ = -PIVOT_INSET / PIXELS_PER_BLOCK
 
             val pose = poses[part]
-            pose.identity()
-            pose.translate(0f, 0f, SHOULDER_OFFSET)
-            applySneak(pose)
+            anchor(pose)
             pose.rotateX(REST_ANGLE + sneakAngle() + windSwing(part))
             pose.rotateY(180f)
             pose.translate(-offsetZ / CAPE_PARTS, offsetY / CAPE_PARTS, offsetX / CAPE_PARTS)
@@ -119,6 +121,10 @@ class CapePoses {
 
         const val SNEAK_ANGLE = 25f
         const val SNEAK_DROP = 0.15f
+
+        const val CHEST_ARMOR_SLOT = 2
+        const val CHESTPLATE_LIFT = -0.053125f
+        const val CHESTPLATE_PUSH = 0.06875f
 
         const val PIVOT_INSET = 0.48f
         const val WIND_STRENGTH = 3.0
