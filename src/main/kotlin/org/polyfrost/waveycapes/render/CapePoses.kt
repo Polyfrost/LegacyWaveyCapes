@@ -31,7 +31,7 @@ class CapePoses {
 
     private fun anchor(pose: Pose) {
         pose.identity()
-        if (chestplate) pose.translate(0f, CHESTPLATE_LIFT, CHESTPLATE_PUSH)
+        if (chestplate) pose.translate(0f, CHESTPLATE_LIFT, if (sneaking) SNEAK_CHESTPLATE_PUSH else CHESTPLATE_PUSH)
         pose.translate(0f, 0f, SHOULDER_OFFSET)
         if (sneaking) pose.translate(0f, SNEAK_DROP, 0f)
     }
@@ -125,6 +125,7 @@ class CapePoses {
         const val CHEST_ARMOR_SLOT = 2
         const val CHESTPLATE_LIFT = -0.053125f
         const val CHESTPLATE_PUSH = 0.06875f
+        const val SNEAK_CHESTPLATE_PUSH = 0.039375f
 
         const val PIVOT_INSET = 0.48f
         const val WIND_STRENGTH = 3.0
