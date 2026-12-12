@@ -11,22 +11,27 @@ jobs:
         shell: bash
         run: ref="${GITHUB_REF#refs/heads/}" && echo "branch=${ref////-}" >> $GITHUB_OUTPUT
         id: ref
+
       - name: Checkout sources
         uses: actions/checkout@v4
 
       - name: Setup Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
+          mvn-mirrors:
+            central-mirror:https://maven-central.storage-download.googleapis.com/maven2/:central
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
 
-      - name: Setup permissions
-        run: chmod +x ./gradlew
+      - name: Setup permissions and mirrors
+        run: |
+          chmod +x ./gradlew
+          echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
 
       - name: Execute Gradle build
         run: ./gradlew build
