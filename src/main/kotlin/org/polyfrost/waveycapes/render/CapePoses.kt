@@ -19,12 +19,19 @@ class CapePoses {
     private var sneaking = false
     private var chestplate = false
 
+    private val lerpedX = FloatArray(CAPE_PARTS)
+    private val lerpedY = FloatArray(CAPE_PARTS)
+    private val lerpedZ = FloatArray(CAPE_PARTS)
+    private val windSwings = FloatArray(CAPE_PARTS)
+    private var windSwingsPhase = Double.NaN
+
     fun build(player: AbstractClientPlayerEntity, simulation: CapeSimulation?, delta: Float) {
         val underwater = player.isSubmergedIn(Material.WATER)
         windy = WaveyCapesConfig.windMode.get() == WindMode.WAVES
         windPhase = (System.currentTimeMillis() / (if (underwater) 9 else 3) % 360).toDouble()
         sneaking = player.isSneaking
         chestplate = player.getArmorSlot(CHEST_ARMOR_SLOT)?.item is ArmorItem
+        if (windy) updateWindSwings()
 
         if (simulation == null) vanilla(player, delta) else simulated(simulation, delta)
     }
@@ -54,6 +61,11 @@ class CapePoses {
         height += MathHelper.sin(walked * 6f) * 32f * bob
         if (sneaking) height += SNEAK_ANGLE
 
+        val leanCos = Pose.cosOf(lean / 2f)
+        val leanSin = Pose.sinOf(lean / 2f)
+        val turnCos = Pose.cosOf(180f - lean / 2f)
+        val turnSin = Pose.sinOf(180f - lean / 2f)
+
         for (part in 0 until CAPE_PARTS) {
             val ease = easeOutSine(part.toFloat() / CAPE_PARTS)
             val partSwing = MathHelper.clamp(swing * ease, 0f, 150f * ease)
@@ -61,47 +73,61 @@ class CapePoses {
             val pose = poses[part]
             anchor(pose)
             pose.rotateX(REST_ANGLE + partSwing / 2f + height + windSwing(part))
-            pose.rotateZ(lean / 2f)
-            pose.rotateY(180f - lean / 2f)
+            pose.rotateZ(leanCos, leanSin)
+            pose.rotateY(turnCos, turnSin)
         }
     }
 
     private fun simulated(simulation: CapeSimulation, delta: Float) {
-        val baseX = simulation.lerpX(0, delta)
-        val baseY = simulation.lerpY(0, delta)
-        val baseZ = simulation.lerpZ(0, delta)
+        for (part in 0 until CAPE_PARTS) {
+            lerpedX[part] = simulation.lerpX(part, delta)
+            lerpedY[part] = simulation.lerpY(part, delta)
+            lerpedZ[part] = simulation.lerpZ(part, delta)
+        }
+        val baseX = lerpedX[0]
+        val baseY = lerpedY[0]
+        val baseZ = lerpedZ[0]
+
+        val tilt = REST_ANGLE + sneakAngle()
+        val tiltCos = Pose.cosOf(tilt)
+        val tiltSin = Pose.sinOf(tilt)
 
         for (part in 0 until CAPE_PARTS) {
-            val offsetX = (simulation.lerpX(part, delta) - baseX).coerceAtMost(0f)
-            val offsetY = baseY - part - simulation.lerpY(part, delta)
-            val offsetZ = baseZ - simulation.lerpZ(part, delta)
+            val offsetX = (lerpedX[part] - baseX).coerceAtMost(0f)
+            val offsetY = baseY - part - lerpedY[part]
+            val offsetZ = baseZ - lerpedZ[part]
 
             val pivotY = (part + PIVOT_INSET) / PIXELS_PER_BLOCK
             val pivotZ = -PIVOT_INSET / PIXELS_PER_BLOCK
 
             val pose = poses[part]
             anchor(pose)
-            pose.rotateX(REST_ANGLE + sneakAngle() + windSwing(part))
-            pose.rotateY(180f)
+            if (windy) pose.rotateX(tilt + windSwing(part)) else pose.rotateX(tiltCos, tiltSin)
+            pose.rotateY(HALF_TURN_COS, HALF_TURN_SIN)
             pose.translate(-offsetZ / CAPE_PARTS, offsetY / CAPE_PARTS, offsetX / CAPE_PARTS)
             pose.translate(0f, pivotY, pivotZ)
-            pose.rotateX(-segmentAngle(simulation, part, delta))
+            pose.rotateX(-segmentAngle(part))
             pose.translate(0f, -pivotY, -pivotZ)
         }
     }
 
-    private fun segmentAngle(simulation: CapeSimulation, part: Int, delta: Float): Float {
+    private fun segmentAngle(part: Int): Float {
         val from = if (part == CAPE_PARTS - 1) part - 1 else part
-        val dx = simulation.lerpX(from + 1, delta) - simulation.lerpX(from, delta)
-        val dy = simulation.lerpY(from + 1, delta) - simulation.lerpY(from, delta)
+        val dx = lerpedX[from + 1] - lerpedX[from]
+        val dy = lerpedY[from + 1] - lerpedY[from]
         return (Math.toDegrees(atan2(dx.toDouble(), dy.toDouble())) + 180.0).toFloat()
     }
 
-    private fun windSwing(part: Int): Float {
-        if (!windy) return 0f
-        val reach = (part + 1).toDouble() / CAPE_PARTS
-        return (sin(Math.toRadians(reach * 360.0 - windPhase)) * WIND_STRENGTH).toFloat()
+    private fun updateWindSwings() {
+        if (windPhase == windSwingsPhase) return
+        windSwingsPhase = windPhase
+        for (part in 0 until CAPE_PARTS) {
+            val reach = (part + 1).toDouble() / CAPE_PARTS
+            windSwings[part] = (sin(Math.toRadians(reach * 360.0 - windPhase)) * WIND_STRENGTH).toFloat()
+        }
     }
+
+    private fun windSwing(part: Int): Float = if (windy) windSwings[part] else 0f
 
     private fun sneakAngle() = if (sneaking) SNEAK_ANGLE else 0f
 
@@ -131,5 +157,8 @@ class CapePoses {
 
         const val PIVOT_INSET = 0.48f
         const val WIND_STRENGTH = 3.0
+
+        val HALF_TURN_COS = Pose.cosOf(180f)
+        val HALF_TURN_SIN = Pose.sinOf(180f)
     }
 }
