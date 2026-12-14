@@ -19,9 +19,9 @@ class Pose {
         m[11] += m[8] * x + m[9] * y + m[10] * z
     }
 
-    fun rotateX(degrees: Float) {
-        val cos = cos(degrees * RADIANS_PER_DEGREE)
-        val sin = sin(degrees * RADIANS_PER_DEGREE)
+    fun rotateX(degrees: Float) = rotateX(cos(degrees * RADIANS_PER_DEGREE), sin(degrees * RADIANS_PER_DEGREE))
+
+    fun rotateX(cos: Float, sin: Float) {
         for (row in 0..2) {
             val i = row * 4
             val a = m[i + 1]
@@ -31,9 +31,9 @@ class Pose {
         }
     }
 
-    fun rotateY(degrees: Float) {
-        val cos = cos(degrees * RADIANS_PER_DEGREE)
-        val sin = sin(degrees * RADIANS_PER_DEGREE)
+    fun rotateY(degrees: Float) = rotateY(cos(degrees * RADIANS_PER_DEGREE), sin(degrees * RADIANS_PER_DEGREE))
+
+    fun rotateY(cos: Float, sin: Float) {
         for (row in 0..2) {
             val i = row * 4
             val a = m[i]
@@ -43,9 +43,9 @@ class Pose {
         }
     }
 
-    fun rotateZ(degrees: Float) {
-        val cos = cos(degrees * RADIANS_PER_DEGREE)
-        val sin = sin(degrees * RADIANS_PER_DEGREE)
+    fun rotateZ(degrees: Float) = rotateZ(cos(degrees * RADIANS_PER_DEGREE), sin(degrees * RADIANS_PER_DEGREE))
+
+    fun rotateZ(cos: Float, sin: Float) {
         for (row in 0..2) {
             val i = row * 4
             val a = m[i]
@@ -61,7 +61,11 @@ class Pose {
 
     fun z(px: Float, py: Float, pz: Float): Float = m[8] * px + m[9] * py + m[10] * pz + m[11]
 
-    private companion object {
-        const val RADIANS_PER_DEGREE = (Math.PI / 180.0).toFloat()
+    companion object {
+        fun cosOf(degrees: Float): Float = cos(degrees * RADIANS_PER_DEGREE)
+
+        fun sinOf(degrees: Float): Float = sin(degrees * RADIANS_PER_DEGREE)
+
+        private const val RADIANS_PER_DEGREE = (Math.PI / 180.0).toFloat()
     }
 }
