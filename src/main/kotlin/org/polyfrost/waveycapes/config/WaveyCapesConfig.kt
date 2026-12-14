@@ -20,7 +20,7 @@ object WaveyCapesConfig : BaseConfig() {
 
     val capeMovement = enumOption("Cape Movement", "How the cape swings.", CapeMovement.BASIC_SIMULATION_3D)
     val gravity = IntegerOption("Gravity", "How strongly the cape is pulled down.", 25)
-    val heightMultiplier = IntegerOption("Jump Lift", "How much jumping and falling lift the cape.", 6)
+    val heightMultiplier = IntegerOption("Vertical Lift", "How much moving up or down lifts the cape.", 6)
     val straveMultiplier = IntegerOption("Side Swing", "How much moving sideways swings the cape.", 2)
 
     val legacyEntries: List<Pair<String, Option>> = listOf(
