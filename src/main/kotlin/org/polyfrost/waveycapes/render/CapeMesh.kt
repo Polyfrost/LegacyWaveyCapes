@@ -1,6 +1,5 @@
 package org.polyfrost.waveycapes.render
 
-import net.minecraft.client.render.BufferBuilder
 import net.minecraft.client.render.Tessellator
 import net.minecraft.client.render.VertexFormats
 import org.lwjgl.opengl.GL11
@@ -10,45 +9,52 @@ import kotlin.math.sqrt
 
 class CapeMesh {
     private val vertices = FloatArray(4 * VERTEX_SIZE)
+    private val smoothData = IntArray((CAPE_PARTS * 4 + 2) * QUAD_INTS)
+    private val flatData = IntArray(CAPE_PARTS * 6 * QUAD_INTS)
+    private var data = flatData
+    private var cursor = 0
 
     fun draw(poses: Array<Pose>, smooth: Boolean) {
-        val tessellator = Tessellator.getInstance()
-        val builder = tessellator.buffer
-        builder.begin(GL11.GL_QUADS, VertexFormats.POSITION_TEXTURE_NORMAL)
+        data = if (smooth) smoothData else flatData
+        cursor = 0
 
         for (part in 0 until CAPE_PARTS) {
             val top = if (smooth) poses[max(part - 1, 0)] else poses[part]
             val bottom = poses[part]
 
             west(top, bottom, part)
-            emit(builder)
+            emit()
 
             east(top, bottom, part)
-            emit(builder)
+            emit()
 
             front(top, bottom, part)
-            emit(builder)
+            emit()
 
             back(top, bottom, part)
-            emit(builder)
+            emit()
 
             if (!smooth) {
                 topCap(bottom, part, part)
-                emit(builder)
+                emit()
 
                 bottomCap(bottom, part, part)
-                emit(builder)
+                emit()
             }
         }
 
         if (smooth) {
             topCap(poses[0], 0, 0)
-            emit(builder)
+            emit()
 
             bottomCap(poses[CAPE_PARTS - 1], CAPE_PARTS - 1, 0)
-            emit(builder)
+            emit()
         }
 
+        val tessellator = Tessellator.getInstance()
+        val builder = tessellator.buffer
+        builder.begin(GL11.GL_QUADS, VertexFormats.POSITION_TEXTURE_NORMAL)
+        builder.putArray(data)
         tessellator.draw()
     }
 
@@ -127,7 +133,7 @@ class CapeMesh {
         vertices[offset + 4] = v
     }
 
-    private fun emit(builder: BufferBuilder) {
+    private fun emit() {
         val ax = vertices[0] - vertices[VERTEX_SIZE]
         val ay = vertices[1] - vertices[VERTEX_SIZE + 1]
         val az = vertices[2] - vertices[VERTEX_SIZE + 2]
@@ -144,23 +150,26 @@ class CapeMesh {
             nz /= length
         }
 
+        val normal = packNormal(nx) or (packNormal(ny) shl 8) or (packNormal(nz) shl 16)
         for (vertex in 0..3) {
             val offset = vertex * VERTEX_SIZE
-            builder
-                .vertex(
-                    vertices[offset].toDouble(),
-                    vertices[offset + 1].toDouble(),
-                    vertices[offset + 2].toDouble(),
-                )
-                .texture(vertices[offset + 3].toDouble(), vertices[offset + 4].toDouble())
-                .normal(0f, 0f, 0f)
-                .next()
+            data[cursor] = vertices[offset].toRawBits()
+            data[cursor + 1] = vertices[offset + 1].toRawBits()
+            data[cursor + 2] = vertices[offset + 2].toRawBits()
+            data[cursor + 3] = vertices[offset + 3].toRawBits()
+            data[cursor + 4] = vertices[offset + 4].toRawBits()
+            data[cursor + 5] = normal
+            cursor += VERTEX_INTS
         }
-        builder.putNormal(nx, ny, nz)
     }
+
+    private fun packNormal(value: Float) = (value * 127f).toInt().toByte().toInt() and 0xFF
 
     private companion object {
         const val VERTEX_SIZE = 5
+
+        const val VERTEX_INTS = 6
+        const val QUAD_INTS = 4 * VERTEX_INTS
 
         const val HALF_WIDTH = 5f / 16f
         const val DEPTH = 1f / 16f
