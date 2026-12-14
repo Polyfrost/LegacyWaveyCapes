@@ -125,7 +125,9 @@ class CapePoses {
         const val CHEST_ARMOR_SLOT = 2
         const val CHESTPLATE_LIFT = -0.053125f
         const val CHESTPLATE_PUSH = 0.06875f
-        const val SNEAK_CHESTPLATE_PUSH = 0.039375f
+        // Same 0.1 px clearance as CHESTPLATE_PUSH, against 1.8.9's sneaking body (3.2 px drop, 0.5 rad lean):
+        // (3cos(0.5) + (16 * (SNEAK_DROP + CHESTPLATE_LIFT) - 3.2 + 3sin(0.5))tan(0.5) - 2 + 0.1) / 16
+        const val SNEAK_CHESTPLATE_PUSH = 0.03857f
 
         const val PIVOT_INSET = 0.48f
         const val WIND_STRENGTH = 3.0
