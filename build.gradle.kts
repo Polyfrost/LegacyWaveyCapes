@@ -24,6 +24,8 @@ dependencies {
     modImplementation(libs.devauth.fabric)
     modImplementation(libs.fabric.loader)
     compileOnly(libs.oneconfig.mod.toggles)
+    compileOnly(libs.oneconfig.ui) { isTransitive = false }
+    compileOnly(libs.quilt.parsers.json)
 
     ploceus.dependOsl(libs.versions.osl.get())
 }
