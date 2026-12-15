@@ -5,11 +5,13 @@ import org.polyfrost.waveycapes.sim.DungeonsSimulation
 import org.polyfrost.waveycapes.sim.StickSimulation
 import org.polyfrost.waveycapes.sim.StickSimulation3d
 
-enum class CapeMovement {
-    VANILLA,
-    BASIC_SIMULATION,
-    BASIC_SIMULATION_3D,
-    DUNGEONS;
+enum class CapeMovement(private val label: String) {
+    VANILLA("Classic"),
+    BASIC_SIMULATION("Simulation"),
+    BASIC_SIMULATION_3D("Simulation V2"),
+    DUNGEONS("Dungeons");
+
+    override fun toString() = label
 
     fun createSimulation(): CapeSimulation? = when (this) {
         VANILLA -> null
