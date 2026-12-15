@@ -24,8 +24,8 @@ object WaveyCapesConfig : BaseConfig() {
     val windMode = enumOption("Wind", "Adds a wave travelling down the cape.", WindMode.NONE)
 
     val capeMovement = enumOption("Cape Movement", "The physics used to swing the cape.", CapeMovement.BASIC_SIMULATION_3D)
-    val gravity = IntegerOption("Gravity", "How strongly the cape is pulled down.", 25)
-    val heightMultiplier = IntegerOption("Height Multiplier", "How much vertical movement lifts the cape.", 6)
+    val gravity = IntegerOption("Gravity", "How strongly the cape is pulled down.", 25, RangeValidator(5, 32))
+    val heightMultiplier = IntegerOption("Height Multiplier", "How much vertical movement lifts the cape.", 6, RangeValidator(4, 16))
     val straveMultiplier = IntegerOption("Strafe Multiplier", "How much sideways movement swings the cape.", 2)
 
     val legacyEntries: List<Pair<String, Option>> = listOf(
@@ -59,9 +59,24 @@ object WaveyCapesConfig : BaseConfig() {
 
     override fun getVersion(): Int = 2
 
+    override fun load() {
+        super.load()
+        straveMultiplier.load()
+    }
+
+    override fun unload() {
+        straveMultiplier.unload()
+        super.unload()
+    }
+
+    override fun resetAll() {
+        super.resetAll()
+        straveMultiplier.reset()
+    }
+
     override fun init() {
         registerOptions(GENERAL, enabled)
         registerOptions(APPEARANCE, capeStyle, windMode)
-        registerOptions(MOVEMENT, capeMovement, gravity, heightMultiplier, straveMultiplier)
+        registerOptions(MOVEMENT, capeMovement, gravity, heightMultiplier)
     }
 }
