@@ -17,6 +17,7 @@ class CapePoses {
     private var windPhase = 0.0
     private var windy = false
     private var sneaking = false
+    private var sneakDrop = SNEAK_DROP
     private var chestplate = false
 
     private val lerpedX = FloatArray(CAPE_PARTS)
@@ -25,11 +26,12 @@ class CapePoses {
     private val windSwings = FloatArray(CAPE_PARTS)
     private var windSwingsPhase = Double.NaN
 
-    fun build(player: AbstractClientPlayerEntity, simulation: CapeSimulation?, delta: Float) {
+    fun build(player: AbstractClientPlayerEntity, simulation: CapeSimulation?, delta: Float, bodyDropped: Boolean) {
         val underwater = player.isSubmergedIn(Material.WATER)
         windy = WaveyCapesConfig.windMode.get() == WindMode.WAVES
         windPhase = (System.currentTimeMillis() / (if (underwater) 9 else 3) % 360).toDouble()
         sneaking = player.isSneaking
+        sneakDrop = if (bodyDropped) SNEAK_DROP else SNEAK_DROP - BODY_SNEAK_DROP
         chestplate = player.getArmorSlot(CHEST_ARMOR_SLOT)?.item is ArmorItem
         if (windy) updateWindSwings()
 
@@ -40,7 +42,7 @@ class CapePoses {
         pose.identity()
         if (chestplate) pose.translate(0f, CHESTPLATE_LIFT, if (sneaking) SNEAK_CHESTPLATE_PUSH else CHESTPLATE_PUSH)
         pose.translate(0f, 0f, SHOULDER_OFFSET)
-        if (sneaking) pose.translate(0f, SNEAK_DROP, 0f)
+        if (sneaking) pose.translate(0f, sneakDrop, 0f)
     }
 
     private fun vanilla(player: AbstractClientPlayerEntity, delta: Float) {
@@ -147,6 +149,7 @@ class CapePoses {
 
         const val SNEAK_ANGLE = 25f
         const val SNEAK_DROP = 0.15f
+        const val BODY_SNEAK_DROP = 0.2f
 
         const val CHEST_ARMOR_SLOT = 2
         const val CHESTPLATE_LIFT = -0.053125f
