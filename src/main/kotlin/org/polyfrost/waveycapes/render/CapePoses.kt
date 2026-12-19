@@ -1,9 +1,9 @@
 package org.polyfrost.waveycapes.render
 
 import net.minecraft.block.material.Material
-import net.minecraft.client.network.AbstractClientPlayerEntity
+import net.minecraft.client.entity.living.player.ClientPlayerEntity
 import net.minecraft.item.ArmorItem
-import net.minecraft.util.math.MathHelper
+import net.minecraft.util.Mth
 import org.polyfrost.waveycapes.WaveyCapes.CAPE_PARTS
 import org.polyfrost.waveycapes.WindMode
 import org.polyfrost.waveycapes.config.WaveyCapesConfig
@@ -25,12 +25,12 @@ class CapePoses {
     private val windSwings = FloatArray(CAPE_PARTS)
     private var windSwingsPhase = Double.NaN
 
-    fun build(player: AbstractClientPlayerEntity, simulation: CapeSimulation?, delta: Float) {
+    fun build(player: ClientPlayerEntity, simulation: CapeSimulation?, delta: Float) {
         val underwater = player.isSubmergedIn(Material.WATER)
         windy = WaveyCapesConfig.windMode.get() == WindMode.WAVES
         windPhase = (System.currentTimeMillis() / (if (underwater) 9 else 3) % 360).toDouble()
         sneaking = player.isSneaking
-        chestplate = player.getArmorSlot(CHEST_ARMOR_SLOT)?.item is ArmorItem
+        chestplate = player.getArmor(CHEST_ARMOR_SLOT)?.item is ArmorItem
         if (windy) updateWindSwings()
 
         if (simulation == null) vanilla(player, delta) else simulated(simulation, delta)
@@ -43,22 +43,22 @@ class CapePoses {
         if (sneaking) pose.translate(0f, SNEAK_DROP, 0f)
     }
 
-    private fun vanilla(player: AbstractClientPlayerEntity, delta: Float) {
-        val dx = lerp(player.capeX, player.prevCapeX, delta) - lerp(player.prevX, player.x, delta)
-        val dy = lerp(player.capeY, player.prevCapeY, delta) - lerp(player.prevY, player.y, delta)
-        val dz = lerp(player.capeZ, player.prevCapeZ, delta) - lerp(player.prevZ, player.z, delta)
+    private fun vanilla(player: ClientPlayerEntity, delta: Float) {
+        val dx = lerp(player.lastCapeX, player.capeX, delta) - lerp(player.lastX, player.x, delta)
+        val dy = lerp(player.lastCapeY, player.capeY, delta) - lerp(player.lastY, player.y, delta)
+        val dz = lerp(player.lastCapeZ, player.capeZ, delta) - lerp(player.lastZ, player.z, delta)
 
-        val bodyYaw = player.prevBodyYaw + (player.bodyYaw - player.prevBodyYaw) * delta
-        val forward = MathHelper.sin(bodyYaw * RADIANS_PER_DEGREE).toDouble()
-        val sideways = -MathHelper.cos(bodyYaw * RADIANS_PER_DEGREE).toDouble()
+        val bodyYaw = player.lastBodyYaw + (player.bodyYaw - player.lastBodyYaw) * delta
+        val forward = Mth.sin(bodyYaw * RADIANS_PER_DEGREE).toDouble()
+        val sideways = -Mth.cos(bodyYaw * RADIANS_PER_DEGREE).toDouble()
 
         val swing = ((dx * forward + dz * sideways) * 100.0).toFloat()
-        val lean = MathHelper.clamp(((dx * sideways - dz * forward) * 100.0).toFloat(), -20f, 20f)
+        val lean = Mth.clamp(((dx * sideways - dz * forward) * 100.0).toFloat(), -20f, 20f)
 
-        var height = MathHelper.clamp((dy * 10.0).toFloat(), -6f, 32f)
-        val bob = lerp(player.prevStrideDistance, player.strideDistance, delta)
-        val walked = lerp(player.prevHorizontalSpeed, player.horizontalSpeed, delta)
-        height += MathHelper.sin(walked * 6f) * 32f * bob
+        var height = Mth.clamp((dy * 10.0).toFloat(), -6f, 32f)
+        val bob = lerp(player.lastBob, player.bob, delta)
+        val walked = lerp(player.lastWalkDistance, player.walkDistance, delta)
+        height += Mth.sin(walked * 6f) * 32f * bob
         if (sneaking) height += SNEAK_ANGLE
 
         val leanCos = Pose.cosOf(lean / 2f)
@@ -68,7 +68,7 @@ class CapePoses {
 
         for (part in 0 until CAPE_PARTS) {
             val ease = easeOutSine(part.toFloat() / CAPE_PARTS)
-            val partSwing = MathHelper.clamp(swing * ease, 0f, 150f * ease)
+            val partSwing = Mth.clamp(swing * ease, 0f, 150f * ease)
 
             val pose = poses[part]
             anchor(pose)
@@ -131,7 +131,7 @@ class CapePoses {
 
     private fun sneakAngle() = if (sneaking) SNEAK_ANGLE else 0f
 
-    private fun easeOutSine(progress: Float) = MathHelper.sin(progress * QUARTER_TURN)
+    private fun easeOutSine(progress: Float) = Mth.sin(progress * QUARTER_TURN)
 
     private fun lerp(from: Double, to: Double, delta: Float) = from + (to - from) * delta
 
@@ -151,6 +151,7 @@ class CapePoses {
         const val CHEST_ARMOR_SLOT = 2
         const val CHESTPLATE_LIFT = -0.053125f
         const val CHESTPLATE_PUSH = 0.06875f
+
         // Same 0.1 px clearance as CHESTPLATE_PUSH, against 1.8.9's sneaking body (3.2 px drop, 0.5 rad lean):
         // (3cos(0.5) + (16 * (SNEAK_DROP + CHESTPLATE_LIFT) - 3.2 + 3sin(0.5))tan(0.5) - 2 + 0.1) / 16
         const val SNEAK_CHESTPLATE_PUSH = 0.03857f

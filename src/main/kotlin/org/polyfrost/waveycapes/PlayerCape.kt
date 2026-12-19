@@ -1,7 +1,7 @@
 package org.polyfrost.waveycapes
 
-import net.minecraft.client.network.AbstractClientPlayerEntity
-import net.minecraft.util.Identifier
+import net.minecraft.client.entity.living.player.ClientPlayerEntity
+import net.minecraft.resources.ResourceLocation
 
-internal val AbstractClientPlayerEntity.capeTexture: Identifier?
-    get() = if (canRenderCapeTexture()) skinId else null
+internal val ClientPlayerEntity.capeTexture: ResourceLocation?
+    get() = if (hasInfo()) capeTextureLocation else null

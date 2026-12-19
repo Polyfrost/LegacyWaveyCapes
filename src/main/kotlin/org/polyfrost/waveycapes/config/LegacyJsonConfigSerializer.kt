@@ -64,8 +64,11 @@ class LegacyJsonConfigSerializer : ConfigSerializer<JsonFile> {
 
     private fun readPrimitive(json: JsonFile): Any? = when (json.peek()) {
         JsonToken.STRING -> json.readString()
+
         JsonToken.NUMBER -> json.readNumber()
+
         JsonToken.BOOLEAN -> json.readBoolean()
+
         else -> {
             json.skipValue()
             null
