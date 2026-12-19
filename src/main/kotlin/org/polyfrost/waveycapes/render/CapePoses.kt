@@ -1,7 +1,7 @@
 package org.polyfrost.waveycapes.render
 
 import net.minecraft.block.material.Material
-import net.minecraft.client.entity.living.player.ClientPlayerEntity
+import net.minecraft.client.player.AbstractClientPlayer
 import net.minecraft.item.ArmorItem
 import net.minecraft.util.Mth
 import org.polyfrost.waveycapes.WaveyCapes.CAPE_PARTS
@@ -26,7 +26,7 @@ class CapePoses {
     private val windSwings = FloatArray(CAPE_PARTS)
     private var windSwingsPhase = Double.NaN
 
-    fun build(player: ClientPlayerEntity, simulation: CapeSimulation?, delta: Float, bodyDropped: Boolean) {
+    fun build(player: AbstractClientPlayer, simulation: CapeSimulation?, delta: Float, bodyDropped: Boolean) {
         val underwater = player.isSubmergedIn(Material.WATER)
         windy = WaveyCapesConfig.windMode.get() == WindMode.WAVES
         windPhase = (System.currentTimeMillis() / (if (underwater) 9 else 3) % 360).toDouble()
@@ -45,7 +45,7 @@ class CapePoses {
         if (sneaking) pose.translate(0f, sneakDrop, 0f)
     }
 
-    private fun vanilla(player: ClientPlayerEntity, delta: Float) {
+    private fun vanilla(player: AbstractClientPlayer, delta: Float) {
         val dx = lerp(player.lastCapeX, player.capeX, delta) - lerp(player.lastX, player.x, delta)
         val dy = lerp(player.lastCapeY, player.capeY, delta) - lerp(player.lastY, player.y, delta)
         val dz = lerp(player.lastCapeZ, player.capeZ, delta) - lerp(player.lastZ, player.z, delta)

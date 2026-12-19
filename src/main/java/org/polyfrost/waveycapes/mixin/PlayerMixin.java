@@ -1,6 +1,6 @@
 package org.polyfrost.waveycapes.mixin;
 
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.polyfrost.waveycapes.CapeHolder;
 import org.polyfrost.waveycapes.CapePhysics;
@@ -28,7 +28,7 @@ public abstract class PlayerMixin implements CapeHolder {
 
     @Inject(method = "tick()V", at = @At("TAIL"))
     private void legacy_waveycapes$tickCape(CallbackInfo ci) {
-        if ((Object) this instanceof ClientPlayerEntity player) {
+        if ((Object) this instanceof AbstractClientPlayer player) {
             CapePhysics.tick(player);
         }
     }

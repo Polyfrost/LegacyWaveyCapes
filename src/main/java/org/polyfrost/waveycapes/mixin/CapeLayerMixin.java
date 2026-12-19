@@ -2,7 +2,7 @@ package org.polyfrost.waveycapes.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.entity.layer.CapeLayer;
 import org.polyfrost.waveycapes.CapeRenderer;
@@ -17,9 +17,9 @@ public abstract class CapeLayerMixin {
     @Final
     private PlayerRenderer parent;
 
-    @WrapMethod(method = "render(Lnet/minecraft/client/entity/living/player/ClientPlayerEntity;FFFFFFF)V")
+    @WrapMethod(method = "render(Lnet/minecraft/client/player/AbstractClientPlayer;FFFFFFF)V")
     private void legacy_waveycapes$inline$renderCape(
-            ClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta,
+            AbstractClientPlayer player, float limbAngle, float limbDistance, float tickDelta,
             float animationProgress, float headYaw, float headPitch, float scale, Operation<Void> original
     ) {
         if (CapeToggle.isEnabled()) {

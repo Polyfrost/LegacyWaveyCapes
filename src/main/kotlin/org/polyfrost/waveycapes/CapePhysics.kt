@@ -1,7 +1,7 @@
 package org.polyfrost.waveycapes
 
 import net.minecraft.block.material.Material
-import net.minecraft.client.entity.living.player.ClientPlayerEntity
+import net.minecraft.client.player.AbstractClientPlayer
 import org.polyfrost.waveycapes.config.WaveyCapesConfig
 import org.polyfrost.waveycapes.sim.CapeSimulation
 import kotlin.math.cos
@@ -9,7 +9,7 @@ import kotlin.math.sin
 
 object CapePhysics {
     @JvmStatic
-    fun tick(player: ClientPlayerEntity) {
+    fun tick(player: AbstractClientPlayer) {
         val movement = WaveyCapesConfig.capeMovement.get()
 
         if (movement == CapeMovement.VANILLA || player.capeTexture == null) {
@@ -28,7 +28,7 @@ object CapePhysics {
         step(simulation, player)
     }
 
-    private fun step(simulation: CapeSimulation, player: ClientPlayerEntity) {
+    private fun step(simulation: CapeSimulation, player: AbstractClientPlayer) {
         val underwater = player.isSubmergedIn(Material.WATER)
 
         val driftX = player.capeX - player.x
