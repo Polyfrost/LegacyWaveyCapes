@@ -1,3 +1,6 @@
+## Unreleased
+- Drawing a cape does about a third of the vertex math it did before, or less
+
 ## 1.1.0
 - The on/off switch is now on the mod card in OneConfig, shared with modern WaveyCapes, and replaces the Enabled option
 - Improved cape rendering performance

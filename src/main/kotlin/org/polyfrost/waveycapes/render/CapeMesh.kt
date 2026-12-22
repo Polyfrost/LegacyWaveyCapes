@@ -4,13 +4,14 @@ import net.minecraft.client.render.Tessellator
 import net.minecraft.client.render.VertexFormats
 import org.lwjgl.opengl.GL11
 import org.polyfrost.waveycapes.WaveyCapes.CAPE_PARTS
-import kotlin.math.max
 import kotlin.math.sqrt
 
 class CapeMesh {
     private val vertices = FloatArray(4 * VERTEX_SIZE)
     private val smoothData = IntArray((CAPE_PARTS * 4 + 2) * QUAD_INTS)
     private val flatData = IntArray(CAPE_PARTS * 6 * QUAD_INTS)
+    private var top = FloatArray(4 * 3)
+    private var bottom = FloatArray(4 * 3)
     private var data = flatData
     private var cursor = 0
 
@@ -19,36 +20,30 @@ class CapeMesh {
         cursor = 0
 
         for (part in 0 until CAPE_PARTS) {
-            val top = if (smooth) poses[max(part - 1, 0)] else poses[part]
-            val bottom = poses[part]
+            val pose = poses[part]
+            if (smooth && part > 0) {
+                // A smooth part starts exactly where the previous one ended.
+                val previous = top
+                top = bottom
+                bottom = previous
+            } else {
+                transformRing(top, pose, part)
+            }
+            transformRing(bottom, pose, part + 1)
 
-            west(top, bottom, part)
-            emit()
-
-            east(top, bottom, part)
-            emit()
-
-            front(top, bottom, part)
-            emit()
-
-            back(top, bottom, part)
-            emit()
+            val vTop = (part + 1) * PIXEL_V
+            sides(vTop, vTop + PIXEL_V)
 
             if (!smooth) {
-                topCap(bottom, part, part)
-                emit()
-
-                bottomCap(bottom, part, part)
-                emit()
+                topCap(part)
+                bottomCap(part)
             }
         }
 
         if (smooth) {
-            topCap(poses[0], 0, 0)
-            emit()
-
-            bottomCap(poses[CAPE_PARTS - 1], CAPE_PARTS - 1, 0)
-            emit()
+            transformRing(top, poses[0], 0)
+            topCap(0)
+            bottomCap(0)
         }
 
         val tessellator = Tessellator.getInstance()
@@ -58,77 +53,60 @@ class CapeMesh {
         tessellator.draw()
     }
 
-    private fun west(top: Pose, bottom: Pose, part: Int) {
-        val yTop = part * PART_HEIGHT
-        val yBottom = yTop + PART_HEIGHT
-        val vTop = sideV(part)
-        val vBottom = vTop + PIXEL_V
-        corner(0, top, -HALF_WIDTH, yTop, -DEPTH, 1 * PIXEL_U, vTop)
-        corner(1, top, -HALF_WIDTH, yTop, 0f, 0 * PIXEL_U, vTop)
-        corner(2, bottom, -HALF_WIDTH, yBottom, 0f, 0 * PIXEL_U, vBottom)
-        corner(3, bottom, -HALF_WIDTH, yBottom, -DEPTH, 1 * PIXEL_U, vBottom)
+    private fun sides(vTop: Float, vBottom: Float) {
+        side(LEFT_BACK, LEFT_FRONT, 1 * PIXEL_U, 0 * PIXEL_U, vTop, vBottom)
+        side(RIGHT_FRONT, RIGHT_BACK, 12 * PIXEL_U, 11 * PIXEL_U, vTop, vBottom)
+        side(RIGHT_BACK, LEFT_BACK, 11 * PIXEL_U, 1 * PIXEL_U, vTop, vBottom)
+        side(LEFT_FRONT, RIGHT_FRONT, 22 * PIXEL_U, 12 * PIXEL_U, vTop, vBottom)
     }
 
-    private fun east(top: Pose, bottom: Pose, part: Int) {
-        val yTop = part * PART_HEIGHT
-        val yBottom = yTop + PART_HEIGHT
-        val vTop = sideV(part)
-        val vBottom = vTop + PIXEL_V
-        corner(0, top, HALF_WIDTH, yTop, 0f, 12 * PIXEL_U, vTop)
-        corner(1, top, HALF_WIDTH, yTop, -DEPTH, 11 * PIXEL_U, vTop)
-        corner(2, bottom, HALF_WIDTH, yBottom, -DEPTH, 11 * PIXEL_U, vBottom)
-        corner(3, bottom, HALF_WIDTH, yBottom, 0f, 12 * PIXEL_U, vBottom)
+    private fun side(first: Int, second: Int, uFirst: Float, uSecond: Float, vTop: Float, vBottom: Float) {
+        corner(0, top, first, uFirst, vTop)
+        corner(1, top, second, uSecond, vTop)
+        corner(2, bottom, second, uSecond, vBottom)
+        corner(3, bottom, first, uFirst, vBottom)
+        emit()
     }
 
-    private fun front(top: Pose, bottom: Pose, part: Int) {
-        val yTop = part * PART_HEIGHT
-        val yBottom = yTop + PART_HEIGHT
-        val vTop = sideV(part)
-        val vBottom = vTop + PIXEL_V
-        corner(0, top, HALF_WIDTH, yTop, -DEPTH, 11 * PIXEL_U, vTop)
-        corner(1, top, -HALF_WIDTH, yTop, -DEPTH, 1 * PIXEL_U, vTop)
-        corner(2, bottom, -HALF_WIDTH, yBottom, -DEPTH, 1 * PIXEL_U, vBottom)
-        corner(3, bottom, HALF_WIDTH, yBottom, -DEPTH, 11 * PIXEL_U, vBottom)
-    }
-
-    private fun back(top: Pose, bottom: Pose, part: Int) {
-        val yTop = part * PART_HEIGHT
-        val yBottom = yTop + PART_HEIGHT
-        val vTop = sideV(part)
-        val vBottom = vTop + PIXEL_V
-        corner(0, top, -HALF_WIDTH, yTop, 0f, 22 * PIXEL_U, vTop)
-        corner(1, top, HALF_WIDTH, yTop, 0f, 12 * PIXEL_U, vTop)
-        corner(2, bottom, HALF_WIDTH, yBottom, 0f, 12 * PIXEL_U, vBottom)
-        corner(3, bottom, -HALF_WIDTH, yBottom, 0f, 22 * PIXEL_U, vBottom)
-    }
-
-    private fun topCap(pose: Pose, part: Int, textureRow: Int) {
-        val y = part * PART_HEIGHT
+    private fun topCap(textureRow: Int) {
         val vMin = textureRow * PIXEL_V
         val vMax = vMin + PIXEL_V
-        corner(0, pose, HALF_WIDTH, y, 0f, 11 * PIXEL_U, vMin)
-        corner(1, pose, -HALF_WIDTH, y, 0f, 1 * PIXEL_U, vMin)
-        corner(2, pose, -HALF_WIDTH, y, -DEPTH, 1 * PIXEL_U, vMax)
-        corner(3, pose, HALF_WIDTH, y, -DEPTH, 11 * PIXEL_U, vMax)
+        corner(0, top, RIGHT_FRONT, 11 * PIXEL_U, vMin)
+        corner(1, top, LEFT_FRONT, 1 * PIXEL_U, vMin)
+        corner(2, top, LEFT_BACK, 1 * PIXEL_U, vMax)
+        corner(3, top, RIGHT_BACK, 11 * PIXEL_U, vMax)
+        emit()
     }
 
-    private fun bottomCap(pose: Pose, part: Int, textureRow: Int) {
-        val y = (part + 1) * PART_HEIGHT
+    private fun bottomCap(textureRow: Int) {
         val vMin = textureRow * PIXEL_V
         val vMax = vMin + PIXEL_V
-        corner(0, pose, HALF_WIDTH, y, -DEPTH, 21 * PIXEL_U, vMin)
-        corner(1, pose, -HALF_WIDTH, y, -DEPTH, 11 * PIXEL_U, vMin)
-        corner(2, pose, -HALF_WIDTH, y, 0f, 11 * PIXEL_U, vMax)
-        corner(3, pose, HALF_WIDTH, y, 0f, 21 * PIXEL_U, vMax)
+        corner(0, bottom, RIGHT_BACK, 21 * PIXEL_U, vMin)
+        corner(1, bottom, LEFT_BACK, 11 * PIXEL_U, vMin)
+        corner(2, bottom, LEFT_FRONT, 11 * PIXEL_U, vMax)
+        corner(3, bottom, RIGHT_FRONT, 21 * PIXEL_U, vMax)
+        emit()
     }
 
-    private fun sideV(part: Int) = (part + 1) * PIXEL_V
+    private fun transformRing(ring: FloatArray, pose: Pose, level: Int) {
+        val y = level * PART_HEIGHT
+        transform(ring, LEFT_FRONT, pose, -HALF_WIDTH, y, 0f)
+        transform(ring, RIGHT_FRONT, pose, HALF_WIDTH, y, 0f)
+        transform(ring, LEFT_BACK, pose, -HALF_WIDTH, y, -DEPTH)
+        transform(ring, RIGHT_BACK, pose, HALF_WIDTH, y, -DEPTH)
+    }
 
-    private fun corner(index: Int, pose: Pose, x: Float, y: Float, z: Float, u: Float, v: Float) {
+    private fun transform(ring: FloatArray, point: Int, pose: Pose, x: Float, y: Float, z: Float) {
+        ring[point] = pose.x(x, y, z)
+        ring[point + 1] = pose.y(x, y, z)
+        ring[point + 2] = pose.z(x, y, z)
+    }
+
+    private fun corner(index: Int, ring: FloatArray, point: Int, u: Float, v: Float) {
         val offset = index * VERTEX_SIZE
-        vertices[offset] = pose.x(x, y, z)
-        vertices[offset + 1] = pose.y(x, y, z)
-        vertices[offset + 2] = pose.z(x, y, z)
+        vertices[offset] = ring[point]
+        vertices[offset + 1] = ring[point + 1]
+        vertices[offset + 2] = ring[point + 2]
         vertices[offset + 3] = u
         vertices[offset + 4] = v
     }
@@ -170,6 +148,11 @@ class CapeMesh {
 
         const val VERTEX_INTS = 6
         const val QUAD_INTS = 4 * VERTEX_INTS
+
+        const val LEFT_FRONT = 0
+        const val RIGHT_FRONT = 3
+        const val LEFT_BACK = 6
+        const val RIGHT_BACK = 9
 
         const val HALF_WIDTH = 5f / 16f
         const val DEPTH = 1f / 16f
