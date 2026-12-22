@@ -2,6 +2,7 @@ package org.polyfrost.waveycapes.mixin;
 
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.waveycapes.CapeHolder;
 import org.polyfrost.waveycapes.CapePhysics;
 import org.polyfrost.waveycapes.sim.CapeSimulation;
@@ -14,15 +15,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Player.class)
 public abstract class PlayerMixin implements CapeHolder {
     @Unique
-    private CapeSimulation legacy_waveycapes$simulation;
+    private @Nullable CapeSimulation legacy_waveycapes$simulation;
 
     @Override
-    public CapeSimulation legacy_waveycapes$getSimulation() {
+    public @Nullable CapeSimulation legacy_waveycapes$getSimulation() {
         return this.legacy_waveycapes$simulation;
     }
 
     @Override
-    public void legacy_waveycapes$setSimulation(CapeSimulation simulation) {
+    public void legacy_waveycapes$setSimulation(@Nullable CapeSimulation simulation) {
         this.legacy_waveycapes$simulation = simulation;
     }
 
