@@ -28,6 +28,12 @@ class CapeMesh {
                 bottom = previous
             } else {
                 transformRing(top, pose, part)
+                if (smooth) {
+                    // Drawn after the sides, but only the first part still has this ring.
+                    cursor = CAPE_PARTS * 4 * QUAD_INTS
+                    topCap(0)
+                    cursor = 0
+                }
             }
             transformRing(bottom, pose, part + 1)
 
@@ -41,8 +47,7 @@ class CapeMesh {
         }
 
         if (smooth) {
-            transformRing(top, poses[0], 0)
-            topCap(0)
+            cursor += QUAD_INTS
             bottomCap(0)
         }
 
