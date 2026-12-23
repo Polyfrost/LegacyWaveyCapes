@@ -6,7 +6,6 @@ plugins {
 polyfrost {
     publishing {
         displayName = "{version}"
-        versionNumber = "v{version}"
     }
 }
 
