@@ -4,6 +4,7 @@
   "package": "org.polyfrost.waveycapes.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "BiPedModelMixin",
     "CapeFeatureRendererMixin",
     "PlayerEntityMixin"
   ],
