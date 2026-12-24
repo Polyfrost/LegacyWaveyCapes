@@ -1,7 +1,7 @@
 package org.polyfrost.waveycapes.render
 
-import net.minecraft.client.render.Tessellator
-import net.minecraft.client.render.VertexFormats
+import net.minecraft.client.render.vertex.DefaultVertexFormat
+import net.minecraft.client.render.vertex.Tesselator
 import org.lwjgl.opengl.GL11
 import org.polyfrost.waveycapes.WaveyCapes.CAPE_PARTS
 import kotlin.math.sqrt
@@ -51,11 +51,11 @@ class CapeMesh {
             bottomCap(0)
         }
 
-        val tessellator = Tessellator.getInstance()
+        val tessellator = Tesselator.getInstance()
         val builder = tessellator.buffer
-        builder.begin(GL11.GL_QUADS, VertexFormats.POSITION_TEXTURE_NORMAL)
-        builder.putArray(data)
-        tessellator.draw()
+        builder.begin(GL11.GL_QUADS, DefaultVertexFormat.POSITION_TEX_NORMAL)
+        builder.vertices(data)
+        tessellator.end()
     }
 
     private fun sides(vTop: Float, vBottom: Float) {

@@ -1,5 +1,8 @@
 package org.polyfrost.waveycapes
 
+/**
+ * Injected into `HumanoidModel`, whose mixin implements the method.
+ */
 interface BodySneakDrop {
-    val bodyDropped: Boolean
+    fun `legacy_waveycapes$isBodyDropped`(): Boolean = throw UnsupportedOperationException()
 }

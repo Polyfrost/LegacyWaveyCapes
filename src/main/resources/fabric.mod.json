@@ -2,7 +2,7 @@
   "schemaVersion": 1,
 
   "id": "legacy-waveycapes",
-  "version": "${version}",
+  "version": "${mod_version}",
   "name": "LegacyWaveyCapes",
   "description": "Simulated, waving capes for Fabric 1.8.9.",
 
@@ -19,6 +19,7 @@
   "license": "GPL-3.0-only",
   "icon": "assets/legacy-waveycapes/icon.png",
   "environment": "client",
+  "accessWidener": "legacy-waveycapes.ct",
 
   "entrypoints": {
     "client-init": [
@@ -35,7 +36,8 @@
 
   "depends": {
     "minecraft": "1.8.9",
-    "fabricloader": ">=0.18.0",
+    "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": "*",
     "osl-config": ">=0.6.0",
     "osl-entrypoints": ">=0.6.0"
   }

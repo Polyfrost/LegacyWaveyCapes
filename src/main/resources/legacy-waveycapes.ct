@@ -1,0 +1,4 @@
+classTweaker v1 named
+
+inject-interface net/minecraft/world/entity/player/Player org/polyfrost/waveycapes/CapeHolder
+inject-interface net/minecraft/client/render/model/entity/HumanoidModel org/polyfrost/waveycapes/BodySneakDrop
