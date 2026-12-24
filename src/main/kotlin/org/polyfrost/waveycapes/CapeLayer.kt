@@ -13,11 +13,11 @@ object CapeLayer {
     private val mesh = CapeMesh()
 
     @JvmStatic
-    fun render(player: AbstractClientPlayerEntity, delta: Float) {
+    fun render(player: AbstractClientPlayerEntity, delta: Float, bodyDropped: Boolean) {
         if (player.isInvisible || !player.isPartVisible(PlayerModelPart.CAPE)) return
         val cape = player.capeTexture ?: return
 
-        poses.build(player, (player as CapeHolder).capeSimulation, delta)
+        poses.build(player, (player as CapeHolder).capeSimulation, delta, bodyDropped)
 
         GlStateManager.color(1f, 1f, 1f, 1f)
         MinecraftClient.getInstance().textureManager.bindTexture(cape)
